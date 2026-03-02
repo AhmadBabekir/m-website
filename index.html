@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A Special Page for You</title>
+
+<style>
+/* ========== الجسم والخلفية ========== */
+body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at bottom, #0c1b2f, #00010a);
+    overflow: hidden;
+    font-family: 'Georgia', serif;
+    color: white;
+}
+
+/* النجوم المتلألئة */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #ff4d4d; /* أحمر فاتح للنجوم */
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* الحاوية المركزية */
+.container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+/* النص الرئيسي */
+#intro {
+    white-space: pre-line;
+    font-size: 22px;
+    line-height: 1.6;
+    color: #ff4d4d; /* أحمر */
+    text-shadow: 0 0 5px #ff6666; /* توهج أحمر */
+}
+
+/* زر المتابعة */
+button {
+    margin-top: 25px;
+    padding: 12px 30px;
+    font-size: 18px;
+    background: #ff4d4d;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    display: none;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #ff6666;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2 id="intro">This page was not made for everyone...</h2>
+    <button onclick="startMessage()">Tap to Continue</button>
+</div>
+
+<!-- موسيقى خلفية -->
+<audio id="backgroundMusic" autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<script>
+/* ========== إنشاء النجوم المتحركة ========== */
+for(let i=0;i<200;i++){
+    let star = document.createElement("div");
+    star.className = "star";
+    star.style.top = Math.random()*100 + "vh";
+    star.style.left = Math.random()*100 + "vw";
+    star.style.animationDuration = (Math.random()*3+1) + "s";
+    star.style.opacity = Math.random()*0.5 + 0.5;
+    document.body.appendChild(star);
+}
+
+/* إظهار الزر بعد 3 ثواني */
+const buttonEl = document.querySelector("button");
+setTimeout(() => {
+    buttonEl.style.display = "inline-block";
+}, 3000);
+
+/* النص الرئيسي */
+const introElement = document.getElementById("intro");
+
+/* توهج تدريجي أحمر للنص */
+function pulseText() {
+    let glow = 0;
+    let increasing = true;
+    setInterval(() => {
+        if(increasing){
+            glow += 0.3;
+            if(glow>=2) increasing=false;
+        } else {
+            glow -=0.3;
+            if(glow<=0.5) increasing=true;
+        }
+        introElement.style.textShadow = `0 0 ${glow*5}px #ff6666`;
+    },100);
+}
+pulseText();
+
+/* الكتابة التدريجية */
+function typeWriter(text, element, speed){
+    let i=0;
+    element.innerHTML="";
+    function typing(){
+        if(i<text.length){
+            element.innerHTML+=text.charAt(i);
+            i++;
+            if(i%5===0){
+                let randomGlow = Math.random()*2+0.5;
+                element.style.textShadow = `0 0 ${randomGlow*5}px #ff6666`;
+            }
+            setTimeout(typing, speed);
+        } else {
+            setTimeout(shootingStar,1000);
+        }
+    }
+    typing();
+}
+
+/* عند الضغط على الزر */
+function startMessage(){
+    buttonEl.style.display="none";
+    const message = `I don’t know if time changes people,
+but I hope it never changes what you mean to me.
+
+You are not just my best friend…
+you are part of my best memories.
+
+And if one day distance grows between us,
+I hope you remember
+that someone once made a whole page
+just to tell you this.
+
+— From Ahmad`;
+
+    typeWriter(message,introElement,40);
+}
+
+/* تحريك الخلفية ببطء */
+let bgX=0,bgY=0;
+setInterval(()=>{
+    bgX+=0.02; bgY+=0.01;
+    document.body.style.background=`radial-gradient(circle at ${50+bgX}% ${50+bgY}%, #0c1b2f, #00010a)`;
+},50);
+
+/* النجمة الساقطة */
+function shootingStar(){
+    let star=document.createElement("div");
+    star.style.position="absolute";
+    star.style.width="4px";
+    star.style.height="4px";
+    star.style.background="#ff4d4d";
+    star.style.borderRadius="50%";
+    star.style.boxShadow="0 0 15px #ff6666";
+    star.style.top="0px";
+    star.style.left="80vw";
+    star.style.zIndex="10";
+    document.body.appendChild(star);
+
+    let posX=window.innerWidth*0.8;
+    let posY=0;
+
+    let interval=setInterval(()=>{
+        posX-=10;
+        posY+=7;
+        star.style.left=posX+"px";
+        star.style.top=posY+"px";
+        if(posY>window.innerHeight){
+            clearInterval(interval);
+            star.remove();
+            showRemember();
+        }
+    },20);
+}
+
+/* ظهور كلمة "Thanks" باللون الأحمر */
+function showRemember(){
+    let text=document.createElement("h1");
+    text.innerText="Thanks.";
+    text.style.position="absolute";
+    text.style.top="50%";
+    text.style.left="50%";
+    text.style.transform="translate(-50%, -50%)";
+    text.style.color="#ff4d4d";
+    text.style.fontSize="50px";
+    text.style.opacity="0";
+    text.style.textShadow="0 0 20px #ff6666,0 0 40px #ff9999";
+    text.style.transition="2s";
+    text.style.zIndex="15";
+    document.body.appendChild(text);
+
+    setTimeout(()=>{
+        text.style.opacity="1";
+        let glow=20,dir=1;
+        setInterval(()=>{
+            glow+=0.5*dir;
+            if(glow>35||glow<20) dir*=-1;
+            text.style.textShadow=`0 0 ${glow}px #ff6666,0 0 ${glow*2}px #ff9999`;
+        },100);
+    },500);
+
+    setTimeout(endMessageEffect,1800);
+}
+
+/* جزيئات ضوء متطايرة حمراء */
+function endMessageEffect(){
+    const particles=[];
+    const bbox=introElement.getBoundingClientRect();
+
+    for(let i=0;i<50;i++){
+        let p=document.createElement("div");
+        p.style.position="absolute";
+        p.style.width=(Math.random()*3+2)+"px";
+        p.style.height=(Math.random()*3+2)+"px";
+        p.style.background="#ff4d4d";
+        p.style.borderRadius="50%";
+        p.style.top=(bbox.top+Math.random()*bbox.height)+"px";
+        p.style.left=(bbox.left+Math.random()*bbox.width)+"px";
+        p.style.opacity=1;
+        p.style.boxShadow="0 0 10px #ff6666,0 0 20px #ff9999";
+        document.body.appendChild(p);
+        particles.push(p);
+    }
+
+    let interval=setInterval(()=>{
+        particles.forEach((p,idx)=>{
+            let dx=(Math.random()-0.5)*6;
+            let dy=(Math.random()-0.5)*6;
+            let top=parseFloat(p.style.top);
+            let left=parseFloat(p.style.left);
+            p.style.top=(top+dy)+"px";
+            p.style.left=(left+dx)+"px";
+            p.style.opacity=parseFloat(p.style.opacity)-0.02;
+            if(parseFloat(p.style.opacity)<=0){
+                p.remove();
+                particles.splice(idx,1);
+            }
+        });
+        if(particles.length===0) clearInterval(interval);
+    },50);
+}
+
+/* الموسيقى الخلفية */
+const music=document.getElementById("backgroundMusic");
+music.volume=0.2;
+document.body.addEventListener("click",()=>{
+    if(music.paused) music.play(); else music.pause();
+});
+
+/* حركة متناغمة للنص والزر قبل الضغط */
+setInterval(()=>{
+    introElement.style.transform=`translate(-50%, calc(-50% + ${Math.sin(Date.now()/500)*5}px))`;
+},50);
+setInterval(()=>{
+    if(buttonEl.style.display!=="none"){
+        let offsetX=Math.sin(Date.now()/300)*2;
+        let offsetY=Math.cos(Date.now()/400)*2;
+        buttonEl.style.transform=`translate(${offsetX}px,${offsetY}px)`;
+    }
+},50);
+</script>
+</body>
+</html>
